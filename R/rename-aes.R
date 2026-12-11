@@ -76,12 +76,17 @@ find_scale <- function(new_aes, original_aes, type) {
     og_guide <- og_guide()
   }
 
+  if (getNamespaceVersion("ggplot2") >= "4.0.0") {
+    return(function(...) {
+      og_fun(..., aesthetics = new_aes, guide = og_guide)
+    })
+  }
+
   function(...) {
-    og_fun(
-      ...,
-      aesthetics = new_aes,
-      guide = og_guide
-    )
+    # ggplot2 3.5 checks the original aesthetic when it creates a scale.
+    scale <- og_fun(..., guide = og_guide)
+    scale$aesthetics <- new_aes
+    scale
   }
 }
 assing_scales <- function(new_aes, original_aes, plot) {
@@ -98,7 +103,7 @@ assing_scales <- function(new_aes, original_aes, plot) {
 
     # ggplot2 looks up scale functions in this environment
     # https://github.com/eliocamp/ggnewscale/issues/78
-    plot@plot_env[[name]] <- fun
+    plot$plot_env[[name]] <- fun
   }
   return(plot)
 }

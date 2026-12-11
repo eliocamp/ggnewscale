@@ -240,3 +240,14 @@ test_that("custom attributes are retained", {
     attr(g$layers[[1]], "my_attribute")
   )
 })
+
+test_that("new scales retain the default scale types", {
+  g <- ggplot(mtcars, aes(wt, mpg)) +
+    geom_point(aes(colour = factor(cyl))) +
+    new_scale_colour() +
+    geom_point(aes(colour = gear))
+
+  scales <- ggplot_build(g)$plot$scales
+  expect_true(scales$get_scales("colour_ggnewscale_1")$is_discrete())
+  expect_false(scales$get_scales("colour")$is_discrete())
+})
