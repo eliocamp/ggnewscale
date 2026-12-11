@@ -17,13 +17,14 @@ library(ggplot2)
 test_that("guides work", {
   skip_if_not_installed("vdiffr")
   # from https://github.com/eliocamp/ggnewscale/issues/25
+  # Set the guide order explicitly so the snapshot is stable across ggplot2 versions.
   g <- ggplot(mtcars) +
     aes(mpg, disp) +
     geom_point(aes(colour = factor(cyl)), size = 7) +
-    scale_colour_brewer(type = 'qual', guide = guide_legend(order = 0)) +
+    scale_colour_brewer(type = 'qual', guide = guide_legend(order = 2)) +
     new_scale_colour() +
     geom_point(aes(colour = factor(gear)), size = 3) +
-    scale_colour_brewer(palette = 'Set1', guide = guide_legend(order = 0))
+    scale_colour_brewer(palette = 'Set1', guide = guide_legend(order = 1))
 
   vdiffr::expect_doppelganger("guides", g)
 
